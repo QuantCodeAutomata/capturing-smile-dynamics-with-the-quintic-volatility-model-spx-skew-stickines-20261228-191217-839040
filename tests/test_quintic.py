@@ -75,3 +75,14 @@ def test_black_roundtrip_and_edge_cases() -> None:
     assert implied_vol(p, 100.0, 105.0, 0.5) == pytest.approx(0.2, abs=1e-8)
     assert np.isnan(implied_vol(0.0, 100.0, 105.0, 0.5))
     assert bs_call(100.0, 0.0, 0.5, 90.0) == pytest.approx(10.0)
+
+
+def test_psd_cholesky_handles_near_singular_step_covariance() -> None:
+    from src.spx_mc import psd_cholesky, step_cholesky
+    c = np.array([[2.0, 1.0], [1.0, 3.0]])
+    assert np.allclose(psd_cholesky(c), np.linalg.cholesky(c))
+    singular = np.array([[1.0, 1.0], [1.0, 1.0]])
+    L = psd_cholesky(singular)
+    assert np.allclose(L @ L.T, singular)
+    L3 = step_cholesky(1.0 / 2016, 35.09, 1.1056)
+    assert np.all(np.isfinite(L3)) and L3[0, 0] > 0

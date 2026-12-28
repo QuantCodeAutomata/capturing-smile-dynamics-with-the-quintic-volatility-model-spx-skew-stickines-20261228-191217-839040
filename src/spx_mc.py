@@ -38,7 +38,21 @@ def step_cholesky(dt: float, lam_x: float, lam_y: float) -> np.ndarray:
         [ex(lam_x), ex(2 * lam_x), ex(lam_x + lam_y)],
         [ex(lam_y), ex(lam_x + lam_y), ex(2 * lam_y)],
     ])
-    return np.linalg.cholesky(cov)
+    return psd_cholesky(cov)
+
+
+def psd_cholesky(cov: np.ndarray) -> np.ndarray:
+    """Lower Cholesky factor of a positive semi-definite matrix; pivots that round
+    to a non-positive value (the factors are driven by one Brownian motion, so the
+    step covariance is close to singular when lam*dt is small) are set to zero."""
+    n = cov.shape[0]
+    L = np.zeros_like(cov, dtype=float)
+    for j in range(n):
+        d = cov[j, j] - L[j, :j] @ L[j, :j]
+        L[j, j] = np.sqrt(d) if d > 1e-14 * cov[j, j] else 0.0
+        for i in range(j + 1, n):
+            L[i, j] = (cov[i, j] - L[i, :j] @ L[j, :j]) / L[j, j] if L[j, j] > 0 else 0.0
+    return L
 
 
 def n_steps_for(T: float, steps_per_year: int, min_steps: int) -> int:
