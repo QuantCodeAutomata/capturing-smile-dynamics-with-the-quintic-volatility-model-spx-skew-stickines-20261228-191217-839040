@@ -93,9 +93,17 @@ EXP5_PAPER_SSR = {0.05: 1.98, 0.10: 1.84, 0.20: 1.41, 0.50: 0.98, 0.75: 0.92,
 EXP5_SSR_PEN_T = (0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0)  # maturities penalized in the SSR term; not specified in the paper
 EXP5_SSR_BAND = (0.9, 2.0)  # SSR penalty band; Section 3.3
 EXP5_W_SSR = 1.0  # weight of the SSR band penalty; not specified in the paper
+EXP4_FREE_ALPHA = (0, 1, 3)  # calibrated alpha indices (alpha_2 = alpha_4 = 0, alpha_5 = 1); Section 3.2
+EXP5_FREE_ALPHA = (0, 1, 2, 3, 4)  # calibrated alpha indices (alpha_5 = 1); Section 3.3
+CAL_BOUNDS_BASE = ((1.0, 0.05, 0.0, -0.99), (100.0, 20.0, 1.0, 0.0))  # bounds of (lam_x, lam_y, theta, rho); not specified in the paper
+CAL_BOUNDS_ALPHA = (-0.5, 0.5)  # bounds of the free alpha_k (alpha_5 = 1); not specified in the paper
+SSR_SHORT_LIMIT = 2.0  # T -> 0 limit of the SSR shown in Figure 7 (Section 3.3)
 CAL_N_PATHS = 20_000  # Monte Carlo paths per SPX objective evaluation (antithetic); authors' code
 CAL_W_VIX_FUT = 1.0  # weight of VIX futures relative errors; not specified in the paper
-CAL_MAX_NFEV = 40  # optimizer function-evaluation budget; not specified in the paper
+CAL_MAX_NFEV = 10  # least-squares iterations per outer step (each costs n_params+1 model evaluations); not specified in the paper
+CAL_N_OUTER = 2  # alternations between the xi_0 level update and the parameter fit; not specified in the paper
+CAL_LEVEL_ITER = 2  # fixed-point passes fitting xi_0 to the SPX ATM implied vols; not specified in the paper
+SMILE_N_MAX = 15  # maximum quotes per smile kept in the objective (evenly spread in k); not specified in the paper
 EVAL_N_PATHS = 100_000  # Monte Carlo paths for the final smile/SSR evaluation; not specified in the paper
 QUANT_N = 1450  # quantizer size for VIX pricing in calibration; authors' code (gauss_2d_quantization_1450)
 

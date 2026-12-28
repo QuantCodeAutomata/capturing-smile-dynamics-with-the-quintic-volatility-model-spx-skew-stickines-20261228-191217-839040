@@ -357,3 +357,22 @@ def load_option_snapshot(underlying: str, expiries: list[str], date: str, window
         raise DataloaderError(f"no {underlying} option bars on {date}")
     return snapshot
 
+
+
+def load_treasury_curve(date: str) -> tuple[np.ndarray, np.ndarray]:
+    """US Treasury par yields on `date` from Massive ``/fed/v1/treasury-yields``.
+
+    Returns (maturities in years, yields as decimals), sorted by maturity.
+    """
+    rows = _massive_get_all("/fed/v1/treasury-yields", {"date": date})
+    if not rows:
+        raise ValueError(f"no treasury yields on {date}")
+    tenors = {"yield_1_month": 1 / 12, "yield_3_month": 0.25, "yield_6_month": 0.5,
+              "yield_1_year": 1.0, "yield_2_year": 2.0, "yield_3_year": 3.0,
+              "yield_5_year": 5.0}
+    row = rows[0]
+    pts = sorted((t, row[f] / 100.0) for f, t in tenors.items() if row.get(f) is not None)
+    if len(pts) < 2:
+        raise ValueError(f"treasury curve on {date} has fewer than two tenors: {row}")
+    mats, ylds = (np.array(v, float) for v in zip(*pts))
+    return mats, ylds
