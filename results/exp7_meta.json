@@ -1,0 +1,57 @@
+{
+  "experiment": "exp_7 stylized facts (Section 4, Figure 8)",
+  "spx_proxy": "SPY",
+  "substitution": "S&P 500 index I:SPX not authorized in the data source; SPY ETF used as proxy",
+  "requested_window": [
+    "2000-01-01",
+    "2017-12-31"
+  ],
+  "realized_first_return_date": "2000-01-04",
+  "realized_last_return_date": "2017-12-29",
+  "n_daily_returns_spx": 4527,
+  "data_source": "yahoo",
+  "data_warnings": {
+    "SPY": [
+      "start moved to 2003-09-10",
+      "yahoo has 4528 bars vs massive 3603"
+    ]
+  },
+  "adjusted_for_dividends": true,
+  "model": {
+    "params": {
+      "lam_x": 35.2,
+      "lam_y": 0.623,
+      "theta": 0.86,
+      "rho": -0.7,
+      "alpha": [
+        0.0509,
+        0.4475,
+        0.0504,
+        0.9981,
+        0.059,
+        1.0
+      ]
+    },
+    "xi0": 0.025,
+    "years": 20,
+    "days_per_year": 252,
+    "steps_per_day": 78,
+    "n_days": 5040,
+    "seed": 2024,
+    "annualized_vol_of_daily_returns": 0.15882500779543782
+  },
+  "spx_annualized_vol_of_daily_returns": 0.19354571081079017,
+  "bootstrap": "moving-block bootstrap of daily returns, block length = max(tau, 1), 1000 resamples, 95% percentile intervals (scheme not specified in the paper)",
+  "acf_definition": "sample autocorrelation of |r_t| with full-sample mean and variance",
+  "power_law_fit": "curve_fit of a*tau^(-b) on lags 5..250",
+  "seed_dispersion": "model_seeds_p05/median/p95: quantiles of point estimates over 50 independent 20-year paths (seeds 3024..3073)",
+  "leverage_definition": "Pearson corr(r_t, r_{t+tau}^2) over overlapping pairs",
+  "runtime_seconds": {
+    "load": 0.02,
+    "simulation": 0.05,
+    "statistics": 9.46,
+    "seed_dispersion": 3.2,
+    "total": 13.47
+  },
+  "peak_rss_mb": 234.3
+}

@@ -1,0 +1,59 @@
+{
+  "sample_requested": [
+    "2012-01-01",
+    "2022-12-31"
+  ],
+  "realized_smile_dates": [
+    "2014-06-02",
+    "2022-12-30"
+  ],
+  "realized_return_dates": [
+    "2014-06-03",
+    "2022-12-30"
+  ],
+  "n_blocks": 34,
+  "empty_blocks_start": [
+    "2012-01-01",
+    "2012-04-30",
+    "2012-08-28",
+    "2012-12-26",
+    "2013-04-25",
+    "2013-08-23",
+    "2013-12-21"
+  ],
+  "failed_blocks": [],
+  "rate_limit_waits": 0,
+  "n_expiries_with_data": 116,
+  "n_contracts_in_universe": 28834,
+  "n_contract_requests": 28820,
+  "n_failed_tickers": 8421,
+  "non_massive_source": {},
+  "download_seconds_this_run": 1.2,
+  "download_cache": "bars cached under /tmp/quintic_cache; a cached re-run downloads nothing",
+  "total_seconds": 31.1,
+  "peak_rss_mib": 287.3,
+  "n_expiry_days_with_atm_iv": 18912,
+  "n_expiry_days_after_term_structure_screen": 18195,
+  "d_iv": "daily change of the constant-maturity ATM IV computed on both days from the expiries listed on both days (not specified in the paper)",
+  "outlier_filter": "applied to the daily SSR series: drop points outside mean +/- 2.0 SD of the previous 120 SSR values (not specified in the paper)",
+  "skew_convention": "R = beta / (dIV/dk) = -beta / S with S = -dIV/dk at k = log(K/F) = 0",
+  "returns": "median over expiries (T <= 0.5y) of daily log-change of the parity forward",
+  "prices": "daily close (last trade) with volume > 0; no bid/ask available",
+  "parameters": {
+    "EXP3_MONTHLY_REGEX": "^O:SPX\\d",
+    "EXP3_MAX_MATURITY_DAYS": 430,
+    "EXP3_MIN_MATURITY_DAYS": 7,
+    "EXP3_STRIKE_STEP": 50.0,
+    "EXP3_FINE_STRIKE_STEP": 25.0,
+    "EXP3_FINE_BAND": 0.05,
+    "EXP3_STRIKE_PAD": 0.02,
+    "EXP3_BLOCK_DAYS": 120,
+    "EXP3_PROBE_SIZE": 15,
+    "EXP3_RETURN_MAX_T": 0.5,
+    "EXP3_MIN_OBS": 90,
+    "EXP3_TS_ABS_TOL": 0.015,
+    "EXP3_TS_REL_TOL": 0.1,
+    "EXP3_RATE_LIMIT_RETRIES": 4,
+    "EXP3_RATE_LIMIT_WAIT": 90.0
+  }
+}
