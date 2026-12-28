@@ -1,6 +1,6 @@
 # Results — Capturing Smile Dynamics with the Quintic Volatility Model: SPX, Skew-Stickiness Ratio and VIX
 
-Eduardo Abi Jaber and Shaun (Xiaoyuan) Li. Authors' code: http://github.com/shaunlinz02/two_factor_quintic_ou
+Eduardo Abi Jaber and Shaun (Xiaoyuan) Li (2025), arXiv:2503.14158, https://arxiv.org/abs/2503.14158. Authors' code: http://github.com/shaunlinz02/two_factor_quintic_ou
 
 Verdict rule: "reproduced" if the value lies inside the range or confidence interval the paper reports, or else
 within 10% of the paper's value with the same sign and the paper's qualitative result holds; "not reproduced" if the

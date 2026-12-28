@@ -1,6 +1,7 @@
 # Capturing Smile Dynamics with the Quintic Volatility Model: SPX, Skew-Stickiness Ratio and VIX
 
-Eduardo Abi Jaber (Ecole Polytechnique, CMAP) and Shaun (Xiaoyuan) Li (Université Paris 1 Panthéon-Sorbonne, CES).
+Eduardo Abi Jaber (Ecole Polytechnique, CMAP) and Shaun (Xiaoyuan) Li (Morgan Stanley, Paris), 2025.
+arXiv:2503.14158 — https://arxiv.org/abs/2503.14158
 Authors' code: http://github.com/shaunlinz02/two_factor_quintic_ou
 
 ## What is implemented
