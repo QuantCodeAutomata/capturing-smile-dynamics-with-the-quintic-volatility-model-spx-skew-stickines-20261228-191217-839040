@@ -109,13 +109,16 @@ QUANT_N = 1450  # quantizer size for VIX pricing in calibration; authors' code (
 
 EXP6_T_DAYS = (30, 157, 235, 340)  # SPX maturities of Appendix A (days); Figure 10
 EXP6_SSR_T = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)  # SSR maturities (yr); Figure 11
-EXP6_SSR_TARGETS = (0.7, 1.0, 1.1, 1.7)  # level of SSR targeted for set_1..set_4; read from Figure 11 (approximate)
+EXP6_SPX_EXPIRIES = ("2017-11-22", "2018-03-29", "2018-06-15", "2018-09-21")  # SPX expiries of maturities 30d, 157d, 235d and 333d (closest traded expiry to the 340d of Figure 10)
+EXP6_SSR_PEN_T = (0.1, 0.3, 0.5, 0.75, 1.0)  # maturities (yr) at which the SSR target enters the loss; not specified in the paper
+EXP6_W_SSR = 0.3  # weight of the SSR target residuals relative to the smile residuals; not specified in the paper
+EXP6_MAX_NFEV = 6  # least-squares iterations per parameter set; not specified in the paper
 EXP6_PAPER_SSR = {
     "set_1": (1.10, 0.90, 0.80, 0.75, 0.70, 0.65, 0.65, 0.60, 0.60, 0.60),
     "set_2": (1.35, 1.10, 1.00, 1.00, 0.95, 0.95, 0.95, 0.90, 0.90, 0.90),
     "set_3": (1.15, 1.00, 0.95, 0.95, 1.00, 1.05, 1.10, 1.10, 1.15, 1.15),
     "set_4": (2.05, 1.90, 1.75, 1.70, 1.60, 1.55, 1.55, 1.50, 1.45, 1.45),
-}  # values read from Figure 11 (left)
+}  # SSR term structures of set_1..set_4 read from Figure 11 (left); used as calibration targets (Appendix A does not state how the sets were obtained)
 
 # ---------------------------------------------------------------------------
 # exp_7 / exp_8: stylized facts (Section 4, Figures 8-9)
