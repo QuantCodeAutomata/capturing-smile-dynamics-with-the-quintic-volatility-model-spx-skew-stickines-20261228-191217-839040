@@ -63,14 +63,19 @@ Files: `exp4_params.csv`, `exp4_fit.csv`, `exp4_ssr.csv`, `exp4_spx_smiles.png`,
 
 | T | SSR (ours) | SSR (paper) | verdict |
 |---|---|---|---|
-| 0.05 | 1.119 | 1.46 | partially reproduced |
-| 0.20 | 0.612 | 0.89 | partially reproduced |
-| 1.00 | 0.304 | 0.40 | partially reproduced |
-| 2.00 | 0.275 | 0.35 | partially reproduced |
+| 0.05 | 1.307 | 1.46 | partially reproduced |
+| 0.20 | 0.685 | 0.89 | partially reproduced |
+| 1.00 | 0.307 | 0.40 | partially reproduced |
+| 2.00 | 0.231 | 0.35 | partially reproduced |
 | T→0 | 2.000 | 2.00 | reproduced |
 
-Qualitative result (model SSR falls below 0.9 for T >= 0.2 without SSR penalization): holds. Calibrated
-(λx, λy, θ, ρ) = (28.2, 0.658, 0.964, −0.666) vs paper (31.8, 0.659, 0.964, −0.765).
+Qualitative result (model SSR falls below the empirical band 0.9 for T >= 0.2 without SSR penalization): holds —
+reproduced. Calibrated (λx, λy, θ, ρ) = (39.8, 0.637, 0.892, −0.702) and (α0, α1, α3) = (0.0001, 0.0033, 0.100) vs
+paper (31.8, 0.659, 0.964, −0.765) and (0.0004, 0.0046, 0.0096). Fit quality (`exp4_fit.csv`): SPX smile implied-vol
+RMSE 0.003–0.013 per maturity (the paper's Figure 4 shows fits inside the bid-ask spreads: partially reproduced);
+VIX futures within 0.6 VIX points of the market (largest gap 0.57 at 9 days); VIX smile implied-vol RMSE
+0.018–0.099 per maturity (the paper reports an accurate VIX smile fit: not reproduced for the short VIX maturities).
+With the paper's printed parameters and a refitted ξ0 the SSR is 2.46 / 1.41 / 0.67 / 0.58 at T = 0.05 / 0.2 / 1 / 2.
 
 ## Simultaneous Joint Calibration of SPX, VIX Smiles, and SSR Term Structure With [0.9, 2.0] SSR Penalization (23 October 2017) (Section 3.3, Figures 6 and 7 right)
 
