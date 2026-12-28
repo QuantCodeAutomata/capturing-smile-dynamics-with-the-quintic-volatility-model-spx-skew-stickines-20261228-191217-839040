@@ -24,23 +24,34 @@ three of four maturities and at N = 250 two of four fall outside, the convergenc
 
 ## Joint Calibration of SPX ATM Implied Volatility, Skew, and SSR Term Structures (6 May 2024) vs. Two-Factor Bergomi Benchmark (Section 3.1, Figures 2–3)
 
-Files: `exp2_term_structure.csv`, `exp2_fit_summary.csv`, `exp2_parameters.csv`, `exp2_term_structure.png`.
+Files: `exp2_term_structure.csv`, `exp2_fit_summary.csv`, `exp2_parameters.csv`, `exp2_meta.json`, `exp2_term_structure.png`.
+Targets: the ATM implied volatility, ATM skew and 60-day empirical SSR term structures of 6 May 2024 printed in the tables
+of Figures 2–3 (T = 0.1–3.0). The Quintic OU model (9 parameters, α5 = 1) is calibrated to all three term structures;
+the two-factor Bergomi model to ATM implied volatility and skew (Figure 3 shows its fit to those two and its resulting SSR).
+Monte Carlo: 40,000 antithetic paths in calibration, 200,000 in the final evaluation, Romano–Touzi conditioning with
+control variate, SSR from Eq. (2.12) with common random numbers.
 
-| T | market SSR | Quintic SSR (ours) | Quintic SSR (paper) | Bergomi SSR (ours) | Bergomi SSR (paper) |
-|---|---|---|---|---|---|
-| 0.1 | 1.28 | 1.292 | 1.28 | 1.741 | 1.78 |
-| 0.2 | 1.10 | 1.081 | 1.06 | 1.513 | 2.12 |
-| 0.5 | 0.98 | 0.909 | 0.99 | 1.223 | 2.33 |
-| 1.0 | 0.85 | 0.844 | 0.91 | 1.009 | 2.31 |
-| 2.0 | 0.76 | 0.740 | 0.76 | 0.856 | 2.23 |
-| 3.0 | 0.74 | 0.679 | 0.68 | 0.786 | 2.10 |
+| T | market SSR | Quintic SSR (ours) | Quintic SSR (paper) | verdict | Bergomi SSR (ours) | Bergomi SSR (paper) | verdict |
+|---|---|---|---|---|---|---|---|
+| 0.1 | 1.28 | 1.292 | 1.28 | reproduced | 2.115 | 1.78 | partially reproduced (+19%) |
+| 0.2 | 1.10 | 1.081 | 1.06 | reproduced | 2.204 | 2.12 | reproduced |
+| 0.5 | 0.98 | 0.909 | 0.99 | reproduced (−8%) | 2.333 | 2.33 | reproduced |
+| 0.75 | 0.88 | 0.874 | 0.94 | reproduced (−7%) | 2.383 | 2.35 | reproduced |
+| 1.0 | 0.85 | 0.844 | 0.91 | reproduced (−7%) | 2.398 | 2.31 | reproduced |
+| 1.5 | 0.80 | 0.782 | 0.82 | reproduced (−5%) | 2.385 | 2.28 | reproduced |
+| 2.0 | 0.76 | 0.740 | 0.76 | reproduced | 2.340 | 2.23 | reproduced |
+| 2.5 | 0.76 | 0.709 | 0.72 | reproduced | 2.286 | 2.14 | reproduced (+7%) |
+| 3.0 | 0.74 | 0.679 | 0.68 | reproduced | 2.217 | 2.10 | reproduced (+6%) |
 
-- Quintic ATM IV: fitted exactly (relative RMSE 0.000) — reproduced.
-- Quintic ATM skew: relative RMSE 2.2% across T = 0.1–3.0 — reproduced.
-- Quintic SSR: every maturity within 10% of the paper's model SSR (largest gap −8% at T = 0.5) — reproduced.
-- Bergomi SSR higher than market at every maturity: holds (1.74 → 0.79 vs market 1.28 → 0.74), but the level is
-  far below the paper's 1.78–2.35 for T >= 0.2 (−29% at 0.2, −66% at 2.0) — not reproduced.
-- Bergomi ATM skew: relative RMSE 52% in this fit, while the paper's Bergomi matches the skew — not reproduced.
+- Quintic ATM implied volatility: relative RMSE 0.05% — reproduced.
+- Quintic ATM skew: relative RMSE 2.2% across T = 0.1–3.0 (0.406 → 0.167 vs market 0.42 → 0.16) — reproduced.
+- Quintic SSR vs market: relative RMSE 4.5% (1.29 → 0.68 vs 1.28 → 0.74) — reproduced.
+- Bergomi ATM implied volatility (relative RMSE 0.01%) and skew (relative RMSE 3.6%) — reproduced.
+- Bergomi SSR far above the market at every maturity (2.12–2.40 vs 0.74–1.28): the paper's qualitative result holds — reproduced.
+- Calibrated Quintic parameters (λx, λy, θ, ρ) = (40.0, 1.63, 0.722, −0.695), (α0..α4) = (0.0028, 0.0070, −0.0560,
+  0.0342, 0.3197) vs paper (33.754, 2.027, 0.678, −0.588), (0.0025, 0.009, −0.0594, −0.0328, 0.3239): same shape of the
+  polynomial except the sign of α3. With the paper's printed parameters and our refitted ξ0 the SSR is 1.34 → 0.70
+  (column `quintic_paperparams_ssr`), also within 10% of the paper's model SSR at every maturity.
 
 ## Empirical SPX Skew-Stickiness Ratio (SSR) Time Series Estimation (2012–2022) (Section 3.2, Figure 5)
 
@@ -86,21 +97,55 @@ With the paper's printed parameters and a refitted ξ0 the SSR is 2.46 / 1.41 / 
 
 ## Simultaneous Joint Calibration of SPX, VIX Smiles, and SSR Term Structure With [0.9, 2.0] SSR Penalization (23 October 2017) (Section 3.3, Figures 6 and 7 right)
 
-Files: `exp5_params.csv`, `exp5_fit.csv`, `exp5_ssr.csv`, `exp5_spx_smiles.png`, `exp5_vix_smiles.png`, `exp5_ssr.png`.
+Files: `exp5_params.csv`, `exp5_fit.csv`, `exp5_ssr.csv`, `exp5_meta.json`, `exp5_spx_smiles.png`, `exp5_vix_smiles.png`, `exp5_ssr.png`.
+Same data and objective as the previous experiment, with α2 and α4 released and the band penalty
+max(0.9 − R, 0)² + max(R − 2.0, 0)² added at T ∈ {0.05, 0.1, 0.25, 0.5, 1, 1.5, 2}. Paper values are read from the
+table of Figure 7 (right).
 
 | T | SSR (ours) | SSR (paper) | verdict |
 |---|---|---|---|
-| 0.05 | 1.063 | 1.98 | partially reproduced |
-| 0.20 | 0.799 | 1.41 | partially reproduced |
-| 0.50 | 0.682 | 0.98 | partially reproduced |
-| 1.00 | 0.690 | 0.89 | partially reproduced |
-| 2.00 | 0.708 | 0.89 | partially reproduced |
+| 0.10 | 1.207 | 1.35 | partially reproduced (−11%) |
+| 0.20 | 0.986 | 1.20 | partially reproduced (−18%) |
+| 0.30 | 0.917 | 1.05 | partially reproduced (−13%) |
+| 0.40 | 0.875 | 1.00 | partially reproduced (−13%) |
+| 0.50 | 0.854 | 0.95 | partially reproduced (−10%) |
+| 0.75 | 0.849 | 0.90 | reproduced (−6%) |
+| 1.00 | 0.868 | 0.88 | reproduced |
+| 1.50 | 0.901 | 0.88 | reproduced |
+| 2.00 | 0.909 | 0.88 | reproduced |
+| T→0 | 2.000 | 2.00 | reproduced |
 
-Qualitative result (SSR kept inside [0.9, 2.0] up to 2 years): does not hold — not reproduced.
+- Qualitative result (SSR inside or right at [0.9, 2.0] up to 2 years, flat ≈ 0.9 beyond one year): the SSR stays in
+  [0.85, 2.0] and is ≈ 0.9 for T ≥ 1, but dips to 0.85–0.87 for T = 0.4–1.0 — partially reproduced. Releasing α2, α4
+  with the penalty lifts the long-end SSR from 0.23–0.31 (previous experiment) to 0.87–0.91, the paper's main finding.
+- Fit (`exp5_fit.csv`): SPX smile implied-vol RMSE 0.0040–0.0103 per maturity — partially reproduced (the paper's Figure 6
+  fits lie inside bid-ask spreads, which the daily bars do not provide); VIX futures within 0.4 VIX points of the market
+  (largest gap 0.39 at 30 days); VIX smile implied-vol RMSE 0.020–0.110 per maturity — partially reproduced at the two
+  longest VIX maturities (0.063, 0.020), not reproduced at the four shortest (0.089–0.110).
+- Calibrated (λx, λy, θ, ρ) = (47.8, 0.565, 0.903, −0.677), (α0..α4) = (0.0000, 0.0022, 0.0043, 0.0400, 0.0494) vs paper
+  (35.2, 0.623, 0.94, −0.769), (0.0004, 0.0038, 0.0004, 0.0085, 0.0005). With the paper's printed parameters and our
+  refitted ξ0 (column `paper_params_ssr`) the SSR falls from 1.29 at T=0.1 to 0.47 at T=2, below the band beyond
+  T=0.25, and the VIX smile RMSE is 0.13–0.25 (`exp5_fit.csv`): the printed parameters do not reproduce Figure 7 (right)
+  with our ξ0 and data; the cause was not identified (ξ0 and the market data of the paper are not published).
 
 ## Identifiability and Smile-Dynamics Decoupling: Same SPX Smiles with Distinct SSR Term Structures (Appendix A, Figures 10–11)
 
-Run pending.
+Files: `exp6_params.csv`, `exp6_fit.csv`, `exp6_ssr.csv`, `exp6_meta.json`, `exp6_spx_smiles.png`, `exp6_ssr.png`, `exp6_polynomials.png`.
+Four parameter sets are calibrated to the same 23 October 2017 SPX smiles (30, 157, 235 and 333 days), each with an SSR
+target term structure read from Figure 11 (left) entering the loss at T ∈ {0.1, 0.3, 0.5, 0.75, 1.0} (the paper does not
+state how its four sets were obtained).
+
+| set | SSR T=0.1 ours / paper | SSR T=1.0 ours / paper | max rel. SSR gap over T=0.1–1.0 | verdict | smile IV RMSE per maturity |
+|---|---|---|---|---|---|
+| set_1 | 1.079 / 1.10 | 0.557 / 0.60 | 7.2% | reproduced | 0.0029–0.0077 |
+| set_2 | 1.316 / 1.35 | 0.874 / 0.90 | 7.9% | reproduced | 0.0030–0.0079 |
+| set_3 (U-shape, min 0.948 at T=0.3 vs paper 0.95) | 1.127 / 1.15 | 1.114 / 1.15 | 6.8% | reproduced | 0.0025–0.0064 |
+| set_4 | 2.287 / 2.05 | 1.365 / 1.45 | 13.3% | partially reproduced | 0.0046–0.0080 |
+
+- Same smiles: the largest implied-vol spread between the four sets is 0.0088 / 0.0044 / 0.0037 at 157 / 235 / 333 days,
+  inside the paper's ~0.00–0.01, but 0.037 at 30 days — partially reproduced.
+- Distinct SSR term structures and distinct polynomials p(z) (`exp6_polynomials.png`) from statistically equivalent
+  smiles: holds — reproduced.
 
 ## Historical Stylized Facts Validation: Volatility Clustering, Skewness, Kurtosis, and Leverage Effect (2000–2017) (Section 4, Figure 8)
 
@@ -131,8 +176,54 @@ Files: `exp8_zumbach.csv`, `exp8_zumbach.png`.
 
 ## Deviations from the paper
 
-- To be completed with the final runs.
+Data sources. The paper does not name its data vendor. Option chains (SPX and VIX options, 23 October 2017; SPX
+options 2012–2022) come from Massive REST (`O:SPX…`, `O:VIX…` contracts, daily close of the last trade, volume > 0);
+the paper uses bid/ask quotes, which are not available here, so the smiles are fitted to close prices (Black-76
+implied vols on put-call-parity forwards). The VIX futures price is taken as the put-call-parity forward of each VIX
+option expiry. Index bars `I:SPX` are not authorized in the data source, so the S&P 500 series of Section 4 (Figures 8–9)
+is the SPY ETF from the QuantX Dataloader (dividend-adjusted): daily SPY bars for 2000–2017 came from the Yahoo Finance
+backstop of the Dataloader (Massive starts SPY on 2003-09-10), while the 2010–2017 daily and 5-minute SPY bars of the
+Zumbach study came from Massive. The paper's realized volatility source is not stated; ours is 252 × the sum of squared
+5-minute regular-session log returns (overnight return excluded).
+
+- Quantization cubature (Section 2.2): the quantizers are the published optimal quadratic quantizers of N(0, I_2)
+  (Pagès and Printems, 2003, Optimal Quantization Web Site) with N in {100, 250, 500, 700, 900, 1100, 1300, 1450};
+  the paper's sizes 128–1536 are not among the published sizes, so the grid of N differs. The quantized factors are
+  moment-matched on the fourth moment as in the authors' code. VIX horizon Δ = 30/360 as in the authors' code.
+- 6 May 2024 term structures (Section 3.1): the market ATM IV, skew and 60-day SSR targets are read from the paper's
+  Figures 2–3 (the paper takes them from Bourgey, Delemotte and De Marco, 2024), not re-estimated from raw quotes.
+  The loss weights, Monte Carlo sizes (40,000 calibration / 200,000 evaluation paths), bump size and ξ0 parametrization
+  are not specified in the paper. The two-factor Bergomi benchmark (Bergomi 2005 form, ω, θ, k1, k2, ρ12, ρ_S1, ρ_S2)
+  is calibrated by us to ATM implied volatility and skew; the paper does not print its parameters.
+- Empirical SSR (Section 3.2, Figure 5): the Massive SPX option history starts in June 2014, so the realized sample is
+  2014-06-02 to 2022-12-30 instead of 2012–2022. Close prices replace mid quotes; the daily ATM IV change is computed
+  from the expiries quoted on both days; the 2-SD filter is applied to the SSR series against the previous 120 values
+  (the paper does not specify where it is applied).
+- Joint SPX–VIX calibrations (Sections 3.2–3.3, Appendix A): the loss is the sum of squared relative implied-vol errors
+  (each maturity weighted equally) plus the VIX futures relative error and, in Section 3.3, the distance of the SSR to
+  [0.9, 2.0] at T in {0.05, 0.1, 0.25, 0.5, 1, 1.5, 2}; ξ0 is calibrated jointly as a piecewise-flat effective-vol curve
+  plus σ0. None of these choices is specified in the paper. Calibrations use 20,000 Monte Carlo paths and at most
+  10 (Sections 3.2–3.3) or 6 (Appendix A) objective evaluations per outer step, evaluation uses 100,000 paths; the
+  paper does not specify them. Our calibrated parameters differ from the printed ones; with the printed parameters
+  and our ξ0 the smiles are fitted much worse (smile cost 6.37 vs 0.045 in Section 3.2, 2.38 vs 0.041 in Section 3.3),
+  so the printed parameters could not be used directly with our data.
+- Appendix A: the paper does not print the four parameter sets or how they were obtained; we obtain them by adding a
+  target SSR curve (read from Figure 11 at T in {0.1, 0.3, 0.5, 0.75, 1.0}) to the SPX smile loss. The 340-day
+  maturity is replaced by the closest listed expiry (333 days).
+- Stylized facts and Zumbach effect (Section 4): g0 is taken constant with ξ0 = 0.025 (the paper does not state ξ0
+  for the simulation), 252 days × 78 five-minute steps per day, no overnight gap, drift −σ²/2. The bootstrap is a
+  moving-block bootstrap with block length max(τ, 1) (the paper does not state the scheme). The Zumbach correlation is
+  reported with the Pearson normalization and with the single-bracket form printed in the paper.
 
 ## Not reproduced
 
-- To be completed with the final runs.
+- Accurate VIX smile fits of Figures 4 and 6 at the short VIX maturities (9–58 days): our implied-vol RMSE is
+  0.079–0.110 there (`exp4_fit.csv`, `exp5_fit.csv`); the paper fits inside bid-ask spreads, which close prices
+  do not provide; the cause was not identified.
+- Figure 8 model statistics at long horizons (ACF of absolute returns at τ = 250, skewness at τ = 100, kurtosis at
+  τ = 250): the single simulated 20-year path gives values far from the paper's; across 50 independent paths the
+  5%–95% ranges are wide, and the cause was not identified.
+- Figure 9 SPX Z(31) under the Pearson normalization (−0.14 vs 0.31) and model Z(31) under the single-bracket
+  normalization (0.05 vs 0.35): the cause was not identified.
+- 2012 – May 2014 of the empirical SSR series (Figure 5): SPX option data are not available from the data source
+  before June 2014.
