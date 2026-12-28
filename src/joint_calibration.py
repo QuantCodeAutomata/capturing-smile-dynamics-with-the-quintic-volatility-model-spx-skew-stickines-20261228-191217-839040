@@ -22,6 +22,7 @@ from src.spx_mc import QuinticParams, quintic_term_structure
 from src.term_structure_calibration import forward_variance_curve
 
 N_BASE = 4  # (lam_x, lam_y, theta, rho) precede the free alphas in the parameter vector
+XI0_EFF_BOUNDS = (0.03, 0.5)  # bounds of the effective vols sqrt(int_0^T xi_0 / T) defining xi_0; not specified in the paper
 
 
 def params_from_vector(x: np.ndarray, free_alpha: tuple[int, ...],
@@ -132,40 +133,45 @@ def calibrate_joint(x0: np.ndarray, bounds: tuple[np.ndarray, np.ndarray], free_
                     max_nfev: int, w_fut: float = 1.0, ssr_T: tuple[float, ...] = (),
                     ssr_band: tuple[float, float] | None = None, ssr_target: np.ndarray | None = None,
                     w_ssr: float = 1.0, eff0: np.ndarray | None = None, log=print) -> dict:
-    """Alternate the xi_0 level update and a least-squares fit of the parameters.
+    """Least-squares fit of the parameters jointly with the xi_0 effective vols (initialized by the ATM level fixed point).
 
     `eff0` initializes the effective vols of xi_0 (default: market ATM implied vols).
     Returns dict with params (QuinticParams), x, eff_iv (xi_0 effective vols), xi0,
     cost (sum of squared residuals at the optimum), nfev (total), history (cost per outer step).
     """
-    eff = np.array(market["spx_atm"] if eff0 is None else eff0, float)
+    T = np.asarray(market["spx_T"], float)
+    n_x = len(x0)
     x = np.array(x0, float)
+    eff = np.array(market["spx_atm"] if eff0 is None else eff0, float)
+    # Initial xi_0 level from the SPX ATM implied vols; afterwards xi_0 is calibrated jointly
+    # with the parameters (Section 3.2: "seven model parameters plus the forward variance curve").
+    eff = fit_forward_variance(params_from_vector(x, free_alpha, alpha_fixed), market, eff, n_level_iter,
+                               n_paths, steps_per_year, min_steps, seed, eps, h)
+    lo = np.concatenate([bounds[0], np.full(len(T), XI0_EFF_BOUNDS[0])])
+    hi = np.concatenate([bounds[1], np.full(len(T), XI0_EFF_BOUNDS[1])])
+    z = np.concatenate([x, np.clip(eff, lo[n_x:] + 1e-6, hi[n_x:] - 1e-6)])
     history, nfev = [], 0
+    size = {}
+
+    def fun(zz: np.ndarray) -> np.ndarray:
+        p = params_from_vector(zz[:n_x], free_alpha, alpha_fixed)
+        try:
+            xi0_z = forward_variance_curve(T, zz[n_x:], market["atm_iv_0"])
+            m = evaluate_model(p, xi0_z, market, n_paths, steps_per_year, min_steps, seed, eps, h, ssr_T)
+        except (ValueError, np.linalg.LinAlgError, FloatingPointError):
+            return np.full(size["n"], 1.0)  # infeasible parameters (e.g. non-PD covariance)
+        r = joint_residuals(m, market, w_fut, ssr_band, ssr_target, w_ssr)
+        size["n"] = r.size
+        return r
+
     for outer in range(n_outer):
-        params = params_from_vector(x, free_alpha, alpha_fixed)
-        eff = fit_forward_variance(params, market, eff, n_level_iter, n_paths, steps_per_year,
-                                   min_steps, seed, eps, h)
-        xi0 = forward_variance_curve(np.asarray(market["spx_T"], float), eff, market["atm_iv_0"])
-
-        size = {}
-
-        def fun(z: np.ndarray) -> np.ndarray:
-            p = params_from_vector(z, free_alpha, alpha_fixed)
-            try:
-                m = evaluate_model(p, xi0, market, n_paths, steps_per_year, min_steps, seed, eps, h, ssr_T)
-            except (ValueError, np.linalg.LinAlgError, FloatingPointError):
-                return np.full(size["n"], 1.0)  # infeasible parameters (e.g. non-PD covariance)
-            r = joint_residuals(m, market, w_fut, ssr_band, ssr_target, w_ssr)
-            size["n"] = r.size
-            return r
-
-        sol = least_squares(fun, x, bounds=bounds, x_scale="jac", diff_step=1e-3, max_nfev=max_nfev)
-        x, nfev = sol.x, nfev + int(sol.nfev)
+        sol = least_squares(fun, z, bounds=(lo, hi), x_scale="jac", diff_step=1e-3, max_nfev=max_nfev)
+        z, nfev = sol.x, nfev + int(sol.nfev)
         history.append(float(2 * sol.cost))
-        log(f"outer {outer}: cost {2 * sol.cost:.5f} nfev {sol.nfev} x {np.round(x, 4).tolist()}")
+        log(f"outer {outer}: cost {2 * sol.cost:.5f} nfev {sol.nfev} x {np.round(z[:n_x], 4).tolist()} "
+            f"xi0 eff vols {np.round(z[n_x:], 4).tolist()}")
+    x, eff = z[:n_x], z[n_x:]
     params = params_from_vector(x, free_alpha, alpha_fixed)
-    eff = fit_forward_variance(params, market, eff, n_level_iter, n_paths, steps_per_year,
-                               min_steps, seed, eps, h)
-    xi0 = forward_variance_curve(np.asarray(market["spx_T"], float), eff, market["atm_iv_0"])
+    xi0 = forward_variance_curve(T, eff, market["atm_iv_0"])
     return {"params": params, "x": x, "eff_iv": eff, "xi0": xi0, "cost": history[-1],
             "nfev": nfev, "history": history}
