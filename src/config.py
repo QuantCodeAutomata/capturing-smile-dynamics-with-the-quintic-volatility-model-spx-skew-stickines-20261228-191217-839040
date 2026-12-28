@@ -88,9 +88,10 @@ EXP4_PAPER_PARAMS = dict(lam_x=31.8, lam_y=0.659, theta=0.964, rho=-0.765,
 EXP5_PAPER_PARAMS = dict(lam_x=35.2, lam_y=0.623, theta=0.94, rho=-0.769,
                          alpha=(0.0004, 0.0038, 0.0004, 0.0085, 0.0005, 1.0))  # Section 3.3
 EXP45_SSR_T = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.75, 1.00, 1.50, 2.00)  # SSR maturities (yr); Figure 7
-EXP4_PAPER_SSR = {0.05: 1.46, 0.20: 0.89, 1.00: 0.40, 2.00: 0.35}  # paper SSR values; Figure 7 left
-EXP5_PAPER_SSR = {0.05: 1.98, 0.10: 1.84, 0.20: 1.41, 0.50: 0.98, 0.75: 0.92,
-                  1.00: 0.89, 1.50: 0.88, 2.00: 0.89}  # paper SSR values; Figure 7 right
+EXP4_PAPER_SSR = {0.10: 0.80, 0.20: 0.68, 0.30: 0.56, 0.40: 0.50, 0.50: 0.48, 0.75: 0.42,
+                  1.00: 0.38, 1.50: 0.36, 2.00: 0.34}  # paper MC SSR read from Figure 7 left (T->0 limit 2.00)
+EXP5_PAPER_SSR = {0.10: 1.35, 0.20: 1.20, 0.30: 1.05, 0.40: 1.00, 0.50: 0.95, 0.75: 0.90,
+                  1.00: 0.88, 1.50: 0.88, 2.00: 0.88}  # paper MC SSR read from Figure 7 right (T->0 limit 2.00)
 EXP5_SSR_PEN_T = (0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0)  # maturities penalized in the SSR term; not specified in the paper
 EXP5_SSR_BAND = (0.9, 2.0)  # SSR penalty band; Section 3.3
 EXP5_W_SSR = 1.0  # weight of the SSR band penalty; not specified in the paper

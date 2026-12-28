@@ -61,12 +61,19 @@ observations below the band.
 
 Files: `exp4_params.csv`, `exp4_fit.csv`, `exp4_ssr.csv`, `exp4_spx_smiles.png`, `exp4_vix_smiles.png`, `exp4_ssr.png`.
 
+Paper values are read from the table of Figure 7 (left) at the maturities of its grid.
+
 | T | SSR (ours) | SSR (paper) | verdict |
 |---|---|---|---|
-| 0.05 | 1.307 | 1.46 | partially reproduced |
-| 0.20 | 0.685 | 0.89 | partially reproduced |
-| 1.00 | 0.307 | 0.40 | partially reproduced |
-| 2.00 | 0.231 | 0.35 | partially reproduced |
+| 0.10 | 0.969 | 0.80 | partially reproduced (+21%) |
+| 0.20 | 0.685 | 0.68 | reproduced |
+| 0.30 | 0.567 | 0.56 | reproduced |
+| 0.40 | 0.485 | 0.50 | reproduced |
+| 0.50 | 0.431 | 0.48 | partially reproduced (−10%) |
+| 0.75 | 0.351 | 0.42 | partially reproduced (−17%) |
+| 1.00 | 0.307 | 0.38 | partially reproduced (−19%) |
+| 1.50 | 0.258 | 0.36 | partially reproduced (−28%) |
+| 2.00 | 0.231 | 0.34 | partially reproduced (−32%) |
 | T→0 | 2.000 | 2.00 | reproduced |
 
 Qualitative result (model SSR falls below the empirical band 0.9 for T >= 0.2 without SSR penalization): holds —
