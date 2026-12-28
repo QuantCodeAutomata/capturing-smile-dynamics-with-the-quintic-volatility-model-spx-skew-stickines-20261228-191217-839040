@@ -162,19 +162,38 @@ def factor_cholesky(T: float, lam_x: float, lam_y: float) -> np.ndarray:
     return np.linalg.cholesky(np.array([[vxx, vxy], [vxy, vyy]]))
 
 
+def cubature_factors(T: float, points: np.ndarray, weights: np.ndarray, lam_x: float,
+                     lam_y: float, moment_match: bool = True) -> np.ndarray:
+    """Nodes (x_r, y_r) = L(T) q_r of the cubature for (X_T, Y_T).
+
+    With ``moment_match`` each coordinate is rescaled so that its fourth moment
+    under the quantizer weights equals the Gaussian 3 Var^2 (the adjustment of
+    the authors' code, two_factor_quintic_ou.py `vix_pricing_quantization`);
+    an optimal quantizer otherwise under-states the tails of the Gaussian.
+    """
+    weights = np.asarray(weights, float)
+    if points.shape != (weights.size, 2):
+        raise ValueError("points must be (N, 2) matching weights")
+    xy = points @ factor_cholesky(T, lam_x, lam_y).T
+    if moment_match:
+        vxx, vyy, _ = ou_covariance(T, lam_x, lam_y)
+        target = 3.0 * np.array([vxx, vyy]) ** 2
+        xy = xy * (target / np.sum(weights[:, None] * xy**4, axis=0)) ** 0.25
+    return xy
+
+
 def vix_cubature(T: float, strikes: np.ndarray, points: np.ndarray, weights: np.ndarray,
                  xi0: ForwardVariance, lam_x: float, lam_y: float, theta: float,
-                 alpha: np.ndarray, delta: float, n_quad: int = 101) -> tuple[float, np.ndarray]:
+                 alpha: np.ndarray, delta: float, n_quad: int = 101,
+                 moment_match: bool = True) -> tuple[float, np.ndarray]:
     """VIX futures F_T and undiscounted VIX call prices by single-sum cubature
     E[f(X_T, Y_T)] ~ sum_r w_r f(L(T) q_r) on a 2D N(0, I) grid (paper Section 2.2).
 
     `strikes` are in VIX points; returns (F_T, calls) in VIX points.
     """
     weights = np.asarray(weights, float)
-    if points.shape != (weights.size, 2):
-        raise ValueError("points must be (N, 2) matching weights")
     beta = vix_beta(T, xi0, lam_x, lam_y, theta, alpha, delta, n_quad)
-    xy = points @ factor_cholesky(T, lam_x, lam_y).T
+    xy = cubature_factors(T, points, weights, lam_x, lam_y, moment_match)
     vix = vix_from_factors(xy[:, 0], xy[:, 1], beta, delta)
     fut = float(np.sum(weights * vix))
     strikes = np.atleast_1d(np.asarray(strikes, float))

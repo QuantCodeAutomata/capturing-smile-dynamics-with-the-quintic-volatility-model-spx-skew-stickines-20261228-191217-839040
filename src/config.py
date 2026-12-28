@@ -7,7 +7,7 @@ Each constant states its meaning, unit and source.
 # Common
 # ---------------------------------------------------------------------------
 VIX_DELTA_DAYS = 30  # VIX horizon Delta in calendar days; paper Section 2.1
-DAYS_PER_YEAR_VIX = 365.0  # year fraction of Delta = 30/365; paper Section 2.1 (Delta = 30 days)
+DAYS_PER_YEAR_VIX = 360.0  # day count of Delta = 30/360; paper Section 2.1 gives Delta = 30 days, the day count is the authors' code (`delt = 30/360`)
 RESULTS_DIR = "results"  # output directory for aggregate tables and figures
 SEED = 2024  # random seed of all Monte Carlo runs; not specified in the paper
 SPX_STEPS_PER_YEAR = 252  # Euler steps per year in SPX Monte Carlo; authors' code (spx_pricing_mc callers)
