@@ -23,6 +23,7 @@ from src.term_structure_calibration import forward_variance_curve
 
 N_BASE = 4  # (lam_x, lam_y, theta, rho) precede the free alphas in the parameter vector
 XI0_EFF_BOUNDS = (0.03, 0.5)  # bounds of the effective vols sqrt(int_0^T xi_0 / T) defining xi_0; not specified in the paper
+SIGMA0_BOUNDS = (0.02, 0.3)  # bounds of the spot vol sigma_0 = sqrt(xi_0(0)) calibrated with xi_0; not specified in the paper
 
 
 def params_from_vector(x: np.ndarray, free_alpha: tuple[int, ...],
@@ -136,7 +137,7 @@ def calibrate_joint(x0: np.ndarray, bounds: tuple[np.ndarray, np.ndarray], free_
     """Least-squares fit of the parameters jointly with the xi_0 effective vols (initialized by the ATM level fixed point).
 
     `eff0` initializes the effective vols of xi_0 (default: ATM-level fixed point).
-    Returns dict with params (QuinticParams), x, eff_iv (xi_0 effective vols), xi0,
+    Returns dict with params (QuinticParams), x, eff_iv (xi_0 effective vols), sigma_0 (sqrt(xi_0(0))), xi0,
     cost (sum of squared residuals at the optimum), nfev (total), history (cost per outer step).
     """
     T = np.asarray(market["spx_T"], float)
@@ -150,16 +151,19 @@ def calibrate_joint(x0: np.ndarray, bounds: tuple[np.ndarray, np.ndarray], free_
                                    steps_per_year, min_steps, seed, eps, h)
     else:
         eff = np.array(eff0, float)
-    lo = np.concatenate([bounds[0], np.full(len(T), XI0_EFF_BOUNDS[0])])
-    hi = np.concatenate([bounds[1], np.full(len(T), XI0_EFF_BOUNDS[1])])
-    z = np.concatenate([x, np.clip(eff, lo[n_x:] + 1e-6, hi[n_x:] - 1e-6)])
+    # The last coordinate is sigma_0 = sqrt(xi_0(0)): the short end of xi_0 lies before the first
+    # SPX maturity, so it is calibrated with the rest of the curve rather than set from market quotes.
+    lo = np.concatenate([bounds[0], np.full(len(T), XI0_EFF_BOUNDS[0]), [SIGMA0_BOUNDS[0]]])
+    hi = np.concatenate([bounds[1], np.full(len(T), XI0_EFF_BOUNDS[1]), [SIGMA0_BOUNDS[1]]])
+    z = np.clip(np.concatenate([x, eff, [market["atm_iv_0"]]]), lo + 1e-6, hi - 1e-6)
+    n_xi = n_x + len(T)
     history, nfev = [], 0
     size = {}
 
     def fun(zz: np.ndarray) -> np.ndarray:
         p = params_from_vector(zz[:n_x], free_alpha, alpha_fixed)
         try:
-            xi0_z = forward_variance_curve(T, zz[n_x:], market["atm_iv_0"])
+            xi0_z = forward_variance_curve(T, zz[n_x:n_xi], zz[n_xi])
             m = evaluate_model(p, xi0_z, market, n_paths, steps_per_year, min_steps, seed, eps, h, ssr_T)
         except (ValueError, np.linalg.LinAlgError, FloatingPointError):
             return np.full(size["n"], 1.0)  # infeasible parameters (e.g. non-PD covariance)
@@ -172,9 +176,9 @@ def calibrate_joint(x0: np.ndarray, bounds: tuple[np.ndarray, np.ndarray], free_
         z, nfev = sol.x, nfev + int(sol.nfev)
         history.append(float(2 * sol.cost))
         log(f"outer {outer}: cost {2 * sol.cost:.5f} nfev {sol.nfev} x {np.round(z[:n_x], 4).tolist()} "
-            f"xi0 eff vols {np.round(z[n_x:], 4).tolist()}")
-    x, eff = z[:n_x], z[n_x:]
+            f"xi0 eff vols {np.round(z[n_x:n_xi], 4).tolist()} sigma_0 {z[n_xi]:.4f}")
+    x, eff, sigma_0 = z[:n_x], z[n_x:n_xi], float(z[n_xi])
     params = params_from_vector(x, free_alpha, alpha_fixed)
-    xi0 = forward_variance_curve(T, eff, market["atm_iv_0"])
-    return {"params": params, "x": x, "eff_iv": eff, "xi0": xi0, "cost": history[-1],
+    xi0 = forward_variance_curve(T, eff, sigma_0)
+    return {"params": params, "x": x, "eff_iv": eff, "sigma_0": sigma_0, "xi0": xi0, "cost": history[-1],
             "nfev": nfev, "history": history}

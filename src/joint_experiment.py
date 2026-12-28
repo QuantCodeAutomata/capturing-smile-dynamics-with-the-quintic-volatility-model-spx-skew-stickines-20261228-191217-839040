@@ -117,7 +117,7 @@ def run_joint_experiment(tag: str, title: str, free_alpha: tuple[int, ...], pape
             "eval_n_paths": eval_n_paths, "max_nfev": max_nfev, "n_outer": n_outer, "nfev": cal["nfev"],
             "cost_history": cal["history"], "smile_cost_calibrated": float((res_cal ** 2).sum()),
             "smile_cost_paper_params": float((res_pap ** 2).sum()),
-            "xi0_effective_vols": list(map(float, cal["eff_iv"])),
+            "xi0_effective_vols": list(map(float, cal["eff_iv"])), "sigma_0": cal["sigma_0"],
             "variance_swap_vols": list(map(float, strip["vs_vol"].values)),
             "runtime_calibration_s": t_cal, "runtime_total_s": time.time() - t_start}
     (out_dir / f"{tag}_meta.json").write_text(json.dumps(meta, indent=2))

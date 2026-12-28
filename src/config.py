@@ -44,6 +44,7 @@ EXP2_PAPER_PARAMS = dict(lam_x=33.754, lam_y=2.027, theta=0.678, rho=-0.588,
                          alpha=(0.0025, 0.009, -0.0594, -0.0328, 0.3239, 1.0))  # Section 3.1
 EXP2_N_PATHS = 40_000  # Monte Carlo paths per evaluation (antithetic); authors' code uses 2 x 20,000
 EXP2_W_IV, EXP2_W_SKEW, EXP2_W_SSR = 1.0, 1.0, 1.0  # loss weights on relative errors; not specified in the paper
+EXP2_BERGOMI_WEIGHTS = (1.0, 1.0, 0.0)  # Bergomi loss weights (ATM IV, skew, SSR): calibrated to ATM IV and skew only; Section 3.1, Figure 3
 EXP2_MAX_NFEV = 8  # optimizer function-evaluation budget per start; not specified in the paper
 EXP2_STEPS_PER_YEAR = 252  # Euler steps per year in the SPX simulation; not specified in the paper
 EXP2_MIN_STEPS = 10  # minimum Euler steps per maturity segment; not specified in the paper

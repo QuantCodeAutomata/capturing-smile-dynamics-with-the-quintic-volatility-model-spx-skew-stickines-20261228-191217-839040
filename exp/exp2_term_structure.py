@@ -75,14 +75,15 @@ def main() -> None:
     timings["paper_params_eval"] = time.time() - t0
 
     models = {
-        "quintic": (quintic_builder, x_paper, C.QUINTIC_BOUNDS),
-        "bergomi": (bergomi_builder, np.array(list(C.BERGOMI_INIT.values())), C.BERGOMI_BOUNDS),
+        "quintic": (quintic_builder, x_paper, C.QUINTIC_BOUNDS, weights),
+        "bergomi": (bergomi_builder, np.array(list(C.BERGOMI_INIT.values())), C.BERGOMI_BOUNDS,
+                    C.EXP2_BERGOMI_WEIGHTS),
     }
     fits = {}
-    for name, (builder, x0, bounds) in models.items():
+    for name, (builder, x0, bounds, model_weights) in models.items():
         t0 = time.time()
         res = calibrate_term_structure(builder(C.EXP2_N_PATHS), x0, (np.array(bounds[0]), np.array(bounds[1])),
-                                       T, mkt["iv"], C.EXP2_ATM_IV_T0, mkt["skew"], mkt["ssr"], weights,
+                                       T, mkt["iv"], C.EXP2_ATM_IV_T0, mkt["skew"], mkt["ssr"], model_weights,
                                        C.EXP2_LEVEL_ITER, args.max_nfev)
         out_eval, xi_eval = evaluate(builder(C.EXP2_EVAL_N_PATHS), res["x"], T)
         timings[name] = time.time() - t0
