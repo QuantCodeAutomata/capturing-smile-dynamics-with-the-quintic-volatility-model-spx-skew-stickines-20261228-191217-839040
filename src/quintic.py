@@ -199,3 +199,12 @@ def vix_cubature(T: float, strikes: np.ndarray, points: np.ndarray, weights: np.
     strikes = np.atleast_1d(np.asarray(strikes, float))
     calls = np.array([np.sum(weights * np.maximum(vix - k, 0.0)) for k in strikes])
     return fut, calls
+
+
+def piecewise_linear_forward_variance(t_nodes: np.ndarray, xi_nodes: np.ndarray) -> ForwardVariance:
+    """xi_0(t) linear between nodes (t_0 = 0, xi_0(0)), ..., flat after the last node."""
+    t_nodes = np.asarray(t_nodes, float)
+    xi_nodes = np.asarray(xi_nodes, float)
+    if t_nodes.shape != xi_nodes.shape or t_nodes[0] != 0.0 or np.any(xi_nodes <= 0):
+        raise ValueError("need matching nodes starting at t=0 with positive forward variance")
+    return lambda t: np.interp(np.asarray(t, float), t_nodes, xi_nodes)

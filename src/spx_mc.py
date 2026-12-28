@@ -187,3 +187,103 @@ def simulate_long_path(n_days: int, steps_per_day: int, days_per_year: int, para
         x_last, y_last = x_next[-1], y_next[-1]
         t_start += n * dt
     return np.concatenate(rets), np.concatenate(rvs)
+
+
+def time_grid(maturities: np.ndarray, steps_per_year: int, min_steps: int) -> tuple[np.ndarray, np.ndarray]:
+    """Time grid hitting every maturity: each segment [T_{i-1}, T_i] is split into
+    max(min_steps, ceil((T_i - T_{i-1}) * steps_per_year)) equal steps.
+
+    Returns (grid times including 0, index of each maturity in the grid).
+    """
+    maturities = np.asarray(maturities, float)
+    if np.any(np.diff(maturities) <= 0) or maturities[0] <= 0:
+        raise ValueError("maturities must be positive and strictly increasing")
+    grid, idx, prev = [0.0], [], 0.0
+    for t in maturities:
+        n = max(min_steps, int(np.ceil((t - prev) * steps_per_year)))
+        grid.extend(prev + (t - prev) * np.arange(1, n + 1) / n)
+        idx.append(len(grid) - 1)
+        prev = t
+    return np.array(grid), np.array(idx)
+
+
+def simulate_checkpoints(maturities: np.ndarray, params: QuinticParams, xi0: ForwardVariance,
+                         n_paths: int, steps_per_year: int, min_steps: int, seed: int,
+                         x0: float = 0.0, y0: float = 0.0) -> list[tuple[np.ndarray, np.ndarray]]:
+    """One simulation of (S1, V) recorded at every maturity (same scheme as
+    `simulate_terminal`): returns [(S1_T, V_T) for T in maturities]."""
+    if n_paths % 2:
+        raise ValueError("n_paths must be even (antithetic pairs)")
+    lam_x, lam_y, theta, rho, alpha = params
+    alpha = np.asarray(alpha, float)
+    grid, idx = time_grid(maturities, steps_per_year, min_steps)
+    dts = np.diff(grid)
+    g0 = np.sqrt(g0_squared(grid[:-1], xi0, lam_x, lam_y, theta, alpha))
+    rng = np.random.default_rng(seed)
+    half = n_paths // 2
+    x = np.full(n_paths, x0, float)
+    y = np.full(n_paths, y0, float)
+    log_s1 = np.zeros(n_paths)
+    int_var = np.zeros(n_paths)
+    out, chol, last_dt, targets = [], None, None, set(idx.tolist())
+    for i, dt in enumerate(dts):
+        if last_dt is None or abs(dt - last_dt) > 1e-14:
+            chol, last_dt = step_cholesky(dt, lam_x, lam_y), dt
+        g = rng.standard_normal((3, half))
+        g = np.concatenate([g, -g], axis=1)
+        dw, ex, ey = chol @ g
+        sigma = g0[i] * poly_eval(alpha, theta * x + (1 - theta) * y)
+        var_dt = sigma * sigma * dt
+        log_s1 += rho * sigma * dw - 0.5 * rho * rho * var_dt
+        int_var += var_dt
+        x = np.exp(-lam_x * dt) * x + ex
+        y = np.exp(-lam_y * dt) * y + ey
+        if i + 1 in targets:
+            out.append((np.exp(log_s1), int_var.copy()))
+    return out
+
+
+def atm_from_simulations(maturities: np.ndarray, base: list, bumped: list, rho_eff: float,
+                         eps: float, h: float, smile_k: list | None = None) -> dict:
+    """ATM implied vol, ATM skew (reported as -dsigma/dk, central difference with
+    step h) and SSR R_{0,T} = [sigma_hat_bumped - sigma_hat] / (eps * dsigma/dk) (paper Eq. 2.12)
+    from unbumped and bumped simulations with common random numbers.
+
+    `smile_k[i]`, if given, is an array of log-moneyness at which the unbumped run
+    also returns implied vols (key `smile_iv`, a list of arrays).
+    """
+    res = {"atm_iv": [], "skew": [], "ssr": [], "smile_iv": []}
+    k_atm = np.array([-h, 0.0, h])
+    for i, T in enumerate(np.asarray(maturities, float)):
+        k_all = k_atm if smile_k is None else np.concatenate([k_atm, np.asarray(smile_k[i], float)])
+        s1, v = base[i]
+        prices, _ = romano_touzi_calls(s1, v, T, rho_eff, np.exp(k_all))
+        ivs = implied_vol(prices, 1.0, np.exp(k_all), T)
+        slope = (ivs[2] - ivs[0]) / (2 * h)
+        res["atm_iv"].append(ivs[1])
+        res["skew"].append(-slope)
+        res["smile_iv"].append(ivs[3:])
+        if bumped is not None:
+            s1b, vb = bumped[i]
+            pb, _ = romano_touzi_calls(s1b, vb, T, rho_eff, np.array([1.0]))
+            res["ssr"].append((implied_vol(pb, 1.0, 1.0, T)[0] - ivs[1]) / eps / slope)
+    out = {k: np.array(v) for k, v in res.items() if k != "smile_iv" and v}
+    if smile_k is not None:
+        out["smile_iv"] = res["smile_iv"]
+    return out
+
+
+def quintic_term_structure(maturities: np.ndarray, params: QuinticParams, xi0: ForwardVariance,
+                           n_paths: int, steps_per_year: int, min_steps: int, seed: int,
+                           eps: float = 1e-4, h: float = 1e-4, with_ssr: bool = True,
+                           smile_k: list | None = None) -> dict:
+    """ATM IV, ATM skew and SSR of the Quintic model at all maturities from one
+    unbumped and one bumped simulation. The bump of (X_0, Y_0) is eps*rho/sigma_0
+    with sigma_0 = sqrt(xi_0(0)) (paper Eq. 2.12)."""
+    base = simulate_checkpoints(maturities, params, xi0, n_paths, steps_per_year, min_steps, seed)
+    bumped = None
+    if with_ssr:
+        bump = eps * params.rho / float(np.sqrt(xi0(np.array([0.0]))[0]))
+        bumped = simulate_checkpoints(maturities, params, xi0, n_paths, steps_per_year, min_steps,
+                                      seed, bump, bump)
+    return atm_from_simulations(maturities, base, bumped, params.rho, eps, h, smile_k)
