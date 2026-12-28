@@ -327,3 +327,33 @@ def load_quantization_grid(n_points: int) -> tuple[np.ndarray, np.ndarray]:
     if abs(weights.sum() - 1.0) > 1e-6:
         raise DataloaderError(f"grid weights sum to {weights.sum()}")
     return points, weights
+
+
+def load_option_snapshot(underlying: str, expiries: list[str], date: str, window_start: str,
+                         window_end: str, strike_min: float, strike_max: float,
+                         monthly_root: str | None = None) -> pd.DataFrame:
+    """Daily bars on ``date`` of every listed option on ``underlying`` with the given
+    expiries and strikes in [strike_min, strike_max].
+
+    An expiry listed under both the AM-settled monthly root (``monthly_root``, e.g.
+    ``SPX``) and the PM-settled weekly root keeps only the monthly contracts.
+    Returns contract rows (with a ``root`` column) merged with their bar.
+    """
+    expiries_ts = pd.to_datetime(list(expiries))
+    contracts = load_option_contracts(underlying, min(expiries), max(expiries))
+    contracts = contracts[contracts["expiration_date"].isin(expiries_ts)
+                          & contracts["strike_price"].between(strike_min, strike_max)].copy()
+    contracts["root"] = contracts["ticker"].str.extract(r"^O:([A-Z]+)\d", expand=False)
+    if monthly_root is not None:
+        has_monthly = contracts.groupby("expiration_date")["root"].transform(
+            lambda r: (r == monthly_root).any())
+        contracts = contracts[~has_monthly | (contracts["root"] == monthly_root)]
+    if contracts.empty:
+        raise DataloaderError(f"no {underlying} contracts for {expiries}")
+    frames = [load_option_day(group, date, window_start, window_end)
+              for _, group in contracts.groupby("expiration_date")]
+    snapshot = pd.concat(frames, ignore_index=True)
+    if snapshot.empty:
+        raise DataloaderError(f"no {underlying} option bars on {date}")
+    return snapshot
+
