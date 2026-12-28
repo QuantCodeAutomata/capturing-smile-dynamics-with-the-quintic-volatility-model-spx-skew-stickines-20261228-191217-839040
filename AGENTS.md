@@ -27,7 +27,7 @@ calibrations, and the empirical stylized facts of Section 4.
     python -m exp.exp1_quantization           # likewise exp2_term_structure ... exp8_zumbach
     bash reproduce.sh                         # tests and every experiment
 
-The paper does not specify the optimizer budgets or Monte Carlo path counts of its calibrations; the values used
+The paper does not specify the optimizer evaluation limits or Monte Carlo path counts of its calibrations; the values used
 are in `src/config.py` and are the full configuration run by the commands above.
 
 ## Conventions
