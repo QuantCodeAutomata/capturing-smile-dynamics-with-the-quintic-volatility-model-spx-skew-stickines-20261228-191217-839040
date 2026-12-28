@@ -135,18 +135,21 @@ def calibrate_joint(x0: np.ndarray, bounds: tuple[np.ndarray, np.ndarray], free_
                     w_ssr: float = 1.0, eff0: np.ndarray | None = None, log=print) -> dict:
     """Least-squares fit of the parameters jointly with the xi_0 effective vols (initialized by the ATM level fixed point).
 
-    `eff0` initializes the effective vols of xi_0 (default: market ATM implied vols).
+    `eff0` initializes the effective vols of xi_0 (default: ATM-level fixed point).
     Returns dict with params (QuinticParams), x, eff_iv (xi_0 effective vols), xi0,
     cost (sum of squared residuals at the optimum), nfev (total), history (cost per outer step).
     """
     T = np.asarray(market["spx_T"], float)
     n_x = len(x0)
     x = np.array(x0, float)
-    eff = np.array(market["spx_atm"] if eff0 is None else eff0, float)
-    # Initial xi_0 level from the SPX ATM implied vols; afterwards xi_0 is calibrated jointly
-    # with the parameters (Section 3.2: "seven model parameters plus the forward variance curve").
-    eff = fit_forward_variance(params_from_vector(x, free_alpha, alpha_fixed), market, eff, n_level_iter,
-                               n_paths, steps_per_year, min_steps, seed, eps, h)
+    # xi_0 is calibrated jointly with the parameters (Section 3.2: "seven model parameters plus
+    # the forward variance curve"). Without `eff0` it starts from the ATM-level fixed point.
+    if eff0 is None:
+        eff = fit_forward_variance(params_from_vector(x, free_alpha, alpha_fixed), market,
+                                   np.array(market["spx_atm"], float), n_level_iter, n_paths,
+                                   steps_per_year, min_steps, seed, eps, h)
+    else:
+        eff = np.array(eff0, float)
     lo = np.concatenate([bounds[0], np.full(len(T), XI0_EFF_BOUNDS[0])])
     hi = np.concatenate([bounds[1], np.full(len(T), XI0_EFF_BOUNDS[1])])
     z = np.concatenate([x, np.clip(eff, lo[n_x:] + 1e-6, hi[n_x:] - 1e-6)])
